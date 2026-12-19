@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PTM Report Card Portal | PW Alipurduar Vidyapeeth</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-light: #1e293b;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-top: 0.35rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 1.5rem auto;
+      padding: 0 1rem 3rem;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      transition: opacity 0.25s ease;
+    }
+
+    .card.hidden {
+      display: none;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .step-badge {
+      background: var(--navy);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .step-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .option-btn {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 0.75rem;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--navy);
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover {
+      border-color: var(--accent);
+      background: #fffbeb;
+    }
+
+    .option-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .option-btn span {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .option-btn.active span {
+      color: #fcd34d;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin-bottom: 0.75rem;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--navy);
+    }
+
+    select {
+      width: 100%;
+      padding: 0.8rem 0.9rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #ffffff;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .student-list {
+      max-height: 260px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      divide-y: 1px solid var(--border);
+    }
+
+    .student-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0.95rem;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .student-item:last-child {
+      border-bottom: none;
+    }
+
+    .student-item:hover {
+      background: #fffbeb;
+    }
+
+    .student-item.active {
+      background: #eff6ff;
+      border-left: 4px solid var(--navy);
+    }
+
+    .student-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--navy);
+    }
+
+    .student-reg {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-box {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+
+    .result-box h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .result-meta {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-bottom: 1.15rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--navy);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--navy);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .reset-link {
+      display: block;
+      text-align: center;
+      margin-top: 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .preview-frame {
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 1rem;
+      background: #ffffff;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .empty-msg {
+      padding: 1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>PW Alipurduar Vidyapeeth</h1>
+    <p>PTM Student Performance Summary &amp; Report Card Portal</p>
+  </header>
+
+  <main class="container">
+    <!-- Step 1: Class -->
+    <section class="card" id="step-class">
+      <div class="step-header">
+        <span class="step-badge">Step 1</span>
+        <h2 class="step-title">Select Class</h2>
+      </div>
+      <div class="option-grid" id="class-options"></div>
+    </section>
+
+    <!-- Step 2: Batch -->
+    <section class="card hidden" id="step-batch">
+      <div class="step-header">
+        <span class="step-badge">Step 2</span>
+        <h2 class="step-title">Select Batch</h2>
+      </div>
+      <div class="option-grid" id="batch-options"></div>
+    </section>
+
+    <!-- Step 3: Student -->
+    <section class="card hidden" id="step-student">
+      <div class="step-header">
+        <span class="step-badge">Step 3</span>
+        <h2 class="step-title">Find &amp; Select Student</h2>
+      </div>
+      <input
+        type="text"
+        id="student-search"
+        class="search-box"
+        placeholder="Search by Student Name or Reg No..."
+        autocomplete="off"
+      />
+      <div class="student-list" id="student-list"></div>
+    </section>
+
+    <!-- Step 4: Report Card -->
+    <section class="card hidden" id="step-result">
+      <div class="step-header">
+        <span class="step-badge">Step 4</span>
+        <h2 class="step-title">PTM Report Card Ready</h2>
+      </div>
+      <div class="result-box">
+        <h3 id="res-name">Student Name</h3>
+        <div class="result-meta" id="res-meta">Reg No • Class • Batch</div>
+        <div class="btn-row">
+          <a id="btn-view" class="btn btn-primary" href="#" target="_blank" rel="noopener">
+            Open Full PDF
+          </a>
+          <a id="btn-download" class="btn btn-secondary" href="#" target="_blank" rel="noopener">
+            Download PDF
+          </a>
+          <button id="btn-toggle-preview" class="btn btn-secondary" type="button">
+            Preview Inside Page
+          </button>
+        </div>
+      </div>
+      <iframe id="pdf-preview" class="preview-frame hidden" title="PTM Report Card Preview"></iframe>
+      <span class="reset-link" id="btn-reset">← Start Over / Select Another Student</span>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 Physics Wallah Vidyapeeth • Alipurduar - Samuktala Road
+  </footer>
+
+  <script>
+    const REPORT_DATA = {
+      "8th": {
+        "1T-UP101EA": [
+          { reg: "23239999", name: "ABANTIKA DAS", url: "https://drive.google.com/file/d/16Z2pC3pKb909pkqnt9nKWkeUvMdyHUpL/view?usp=drivesdk" },
+          { reg: "23227209", name: "Adrija Rajbanshi", url: "https://drive.google.com/file/d/1jO0nARr4X8YbDhgm7dn7Xq_kfgoSpwaX/view?usp=drivesdk" },
+          { reg: "23258696", name: "Arunima Datta", url: "https://drive.google.com/file/d/1cJBdVaENDJkH7fC4gA6-unxS0R8p7-Rw/view?usp=drivesdk" },
+          { reg: "23381603", name: "Mohammad azhan", url: "https://drive.google.com/file/d/1LkI6jy_uNSBwmzRa3SV489zZ-NTXgaQG/view?usp=drivesdk" },
+          { reg: "23222563", name: "Ritisha Debnath", url: "https://drive.google.com/file/d/1xfsBizSbXbIsC8iouFyqC3rD-w8Fod46/view?usp=drivesdk" },
+          { reg: "23309171", name: "Sancharika Roy", url: "https://drive.google.com/file/d/10ByxKrrc7QggWnDUjelFGYDG_C_GPtuz/view?usp=drivesdk" },
+          { reg: "23238451", name: "Shrestha Das", url: "https://drive.google.com/file/d/1b_O2Bgc8oSwo2rIwPvYuZdY_uwHKhrvb/view?usp=drivesdk" },
+          { reg: "23557110", name: "SIBAYAN ADHIKARI", url: "https://drive.google.com/file/d/1pAZlsxhSznfXKbE-OJpsJApbKNrYCjJJ/view?usp=drivesdk" }
+        ],
+        "1T-UP101EI": [
+          { reg: "23248379", name: "Ainak Roy", url: "https://drive.google.com/file/d/1HREkaUGHjHOVz4RLMb9nYC-kd0h4H7fE/view?usp=drivesdk" },
+          { reg: "23353703", name: "ANTARLINA MANDAL", url: "https://drive.google.com/file/d/1ovyFxFkhevxFrs2FqrnUEaopL7e9uJ3h/view?usp=drivesdk" },
+          { reg: "23248473", name: "Anurag Bhowmik", url: "https://drive.google.com/file/d/1JNFnowXjjNS9ODP_Nmj7xHbJmRatgxJ1/view?usp=drivesdk" },
+          { reg: "23246422", name: "Aparna Singh", url: "https://drive.google.com/file/d/1hBxMFvqQmGFnzQvUv0JpK82TX-m3XX4j/view?usp=drivesdk" },
+          { reg: "23343509", name: "Arman Das", url: "https://drive.google.com/file/d/14h8U9O6_szAq1_kU0ajR5u7J24RnaSFW/view?usp=drivesdk" },
+          { reg: "23370238", name: "Diya Roysarkar", url: "https://drive.google.com/file/d/1WvbEn8Pcz25UuANU1o05ykRyXTEN-AGw/view?usp=drivesdk" },
+          { reg: "23283895", name: "DOYITA PODDER", url: "https://drive.google.com/file/d/1X1jJ3YxlZX2ABaBlsGXRZO5ojGU0lKHh/view?usp=drivesdk" },
+          { reg: "23372906", name: "HANISHA BAFNA", url: "https://drive.google.com/file/d/1qg-ZdYUrrTRSfzkuMOgFBbMW7nRxpMUr/view?usp=drivesdk" },
+          { reg: "23296139", name: "HIMASHRITA CHAKRABORTY", url: "https://drive.google.com/file/d/1uDsno2H9kBeoPVMspNrFJqUIL_awQfd2/view?usp=drivesdk" },
+          { reg: "23368237", name: "ISHAAN KARMAKAR", url: "https://drive.google.com/file/d/112RdiuzolefBCln7XlFgaDp6fLZeAArR/view?usp=drivesdk" },
+          { reg: "23368237", name: "ISHAN KARMAKAR", url: "https://drive.google.com/file/d/1KVvlH2fo1-lrAuM7MK2p-Fl7bed1Besc/view?usp=drivesdk" },
+          { reg: "23371168", name: "Iswari Mochary", url: "https://drive.google.com/file/d/1_LtznBAWhWOk9TN3Hq3pLmeaDmNRtI6X/view?usp=drivesdk" },
+          { reg: "23232445", name: "Mayuravo Sarkar", url: "https://drive.google.com/file/d/1v-1K0dl1KpqrGTRtt1cnrjCdWg0b4EL2/view?usp=drivesdk" },
+          { reg: "23257511", name: "Navneet Saha", url: "https://drive.google.com/file/d/1ymuUB1xb8aKblPM1ac51gm5agrEgTsPg/view?usp=drivesdk" },
+          { reg: "23299296", name: "Nisthhaa Datta", url: "https://drive.google.com/file/d/1OHBRJAA9-iwb-j8fvGiWvB8pJJaO0PiX/view?usp=drivesdk" },
+          { reg: "23357270", name: "RITSIKA DAS GUPTA", url: "https://drive.google.com/file/d/1rHvRzARev-MfXYWBSisHYOaCwJ7r9b8x/view?usp=drivesdk" },
+          { reg: "23367620", name: "Samriddhi Deb", url: "https://drive.google.com/file/d/1ZgnHEN8sAjxsmqJaAT9z-wi728-TZVlh/view?usp=drivesdk" },
+          { reg: "23276972", name: "Sohan Roy", url: "https://drive.google.com/file/d/13nc5IlD63OpmItwcwcva_dcRU-4soDcF/view?usp=drivesdk" },
+          { reg: "23305365", name: "Swati Kumari", url: "https://drive.google.com/file/d/1Dlx97g0ZfWmKNAnEWL7g5pjmiFm3w9-Q/view?usp=drivesdk" },
+          { reg: "23364193", name: "Utsojyoti Paul", url: "https://drive.google.com/file/d/1B8JIOnMGdrTs_XWMlHT9e3JXxfuITsHN/view?usp=drivesdk" }
+        ],
+        "1T-UP101WA": [
+          { reg: "23284426", name: "ABHIGYAN DEY", url: "https://drive.google.com/file/d/1iSs9s5oSCwamJFhiw2o5gOvHZeygoziO/view?usp=drivesdk" },
+          { reg: "23270270", name: "ANTAREEN ROY", url: "https://drive.google.com/file/d/1JSfkIsupU39HiOQP4FIx8K3dTSzTwCUt/view?usp=drivesdk" },
+          { reg: "23386970", name: "Arnab Ganguly", url: "https://drive.google.com/file/d/1qGiJHvbcUbJL8YmnIVU_JClGBMY0naSd/view?usp=drivesdk" },
+          { reg: "23230534", name: "Buddhadipta Debnath", url: "https://drive.google.com/file/d/1tP3RSELQ4yAywyTQCBYK8YF6x_5-1SSo/view?usp=drivesdk" },
+          { reg: "23529740", name: "DIPSHIKHA DAS", url: "https://drive.google.com/file/d/1YkTiuHaXqSxg8PuQRW_dm92bwkU5JZd5/view?usp=drivesdk" },
+          { reg: "23284423", name: "DRISHAN BASAK", url: "https://drive.google.com/file/d/1Cfhf4C1frWgABvBRrmjuk3wOnIgX4Tir/view?usp=drivesdk" },
+          { reg: "23238603", name: "Kirtika Bal", url: "https://drive.google.com/file/d/1-yJnVMe2uxwHojcokfDOVnycIGlehFhO/view?usp=drivesdk" },
+          { reg: "23322272", name: "KRIPESH BARMAN", url: "https://drive.google.com/file/d/1mCFYZf1JyC8JhvMjeeTFi_Enzdljemh2/view?usp=drivesdk" },
+          { reg: "23254953", name: "Krittika Das", url: "https://drive.google.com/file/d/1zqvV2GHGC8mUZyo1M_JhYpwKPdkLCBjC/view?usp=drivesdk" },
+          { reg: "23230573", name: "Mriganka Saha", url: "https://drive.google.com/file/d/1ChodOknX78e-OfxBDaQ1pS83vETxyYNR/view?usp=drivesdk" },
+          { reg: "23299711", name: "NEELAKSHI DALAI", url: "https://drive.google.com/file/d/1BPe7_nD-0WQxg7y7eDxnZqyomX6us9YS/view?usp=drivesdk" },
+          { reg: "23306995", name: "Ritam Dey Sarkar", url: "https://drive.google.com/file/d/1FmRviVi6mdasiYJYn8kSMHfFicKaTNaY/view?usp=drivesdk" },
+          { reg: "23350997", name: "Rudranil Sharma", url: "https://drive.google.com/file/d/1NyTQ_vMDSxD4Ns5Ow8od-HScXSnKJLv_/view?usp=drivesdk" },
+          { reg: "23284421", name: "SHOUHARDYA SAHA", url: "https://drive.google.com/file/d/1y4FlXdU_1y-njprIcDwZ9Z5wfsoY0eEE/view?usp=drivesdk" },
+          { reg: "23360469", name: "Soham", url: "https://drive.google.com/file/d/1AYEQXG-_xXozydyiuJOVJITDNRC6k214/view?usp=drivesdk" },
+          { reg: "23238749", name: "Soumyadip Sarkar", url: "https://drive.google.com/file/d/1mWKfIfhdZG9TBrf4mmLrGnkbE8Flgwp3/view?usp=drivesdk" },
+          { reg: "23289668", name: "Srijak Roy", url: "https://drive.google.com/file/d/1Bjafr7OgM15yzWCFAZAh9s5_YK4NzMty/view?usp=drivesdk" },
+          { reg: "23259006", name: "Swastika Kumari", url: "https://drive.google.com/file/d/1gYmcrU3B0ddNfuW_nWd4YZquZxKD4AX2/view?usp=drivesdk" },
+          { reg: "23289734", name: "Ushnish Roy", url: "https://drive.google.com/file/d/1zMDGoKcQk5sk2JPca-g5pnTiUysBpHfL/view?usp=drivesdk" },
+          { reg: "23243181", name: "Wriddhima Ghosh", url: "https://drive.google.com/file/d/1x2CNRx-SW1ygW0aHJezpSXaJSlZxShMB/view?usp=drivesdk" }
+        ]
+      },
+      "9th": {
+        "1T-NF101EA": [
+          { reg: "23275695", name: "Abhigyan Nag", url: "https://drive.google.com/file/d/1q2Ws-4zqOs8HN_PxZye_an-26FVLKR2g/view?usp=drivesdk" },
+          { reg: "23301469", name: "Aditya", url: "https://drive.google.com/file/d/1gUnKhxYRNKKBvr9V4bf5M14R7AzfhY9C/view?usp=drivesdk" },
+          { reg: "23346349", name: "Ahana", url: "https://drive.google.com/file/d/1DYHl5y7xbm1BeKNTLos7npxMMDIfwNP3/view?usp=drivesdk" },
+          { reg: "23344170", name: "Debasmita", url: "https://drive.google.com/file/d/1zaqxgihII0_-YlaCbp3lznt429qBbmVF/view?usp=drivesdk" },
+          { reg: "23555410", name: "KEVA BOSE", url: "https://drive.google.com/file/d/19GmpJY9GDOghB3sp7rH5kKFzcY8lKu71/view?usp=drivesdk" },
+          { reg: "23231893", name: "Nilesh Chandra Nandi", url: "https://drive.google.com/file/d/13VfircYOJDp1pipbcfddelsAyra4CTPM/view?usp=drivesdk" }
+        ],
+        "1T-NF101EI": [
+          { reg: "23222616", name: "Abhinandan Sarkar", url: "https://drive.google.com/file/d/1UJbjohGebEMR58RnU2EWQ__ZtTvAdRWS/view?usp=drivesdk" },
+          { reg: "23335198", name: "ANVI JAIN", url: "https://drive.google.com/file/d/1FxS5wiYW6YCkTFYtQRk17eYqY8X111UR/view?usp=drivesdk" },
+          { reg: "23244035", name: "ARCHISMAAN GHOSH", url: "https://drive.google.com/file/d/13tm7ZiHL5jdBXJFKdQThsSI-oeYIbSd0/view?usp=drivesdk" },
+          { reg: "23243608", name: "Arin Chaudhuri", url: "https://drive.google.com/file/d/1m3gbRZSWgNKJavF4bxvRFJt1q4GtwT1D/view?usp=drivesdk" },
+          { reg: "23288943", name: "AYUSHMAN RAY", url: "https://drive.google.com/file/d/1RSN3R2pe5KNjQT71Yptu1LVHAZPDHg7x/view?usp=drivesdk" },
+          { reg: "23235062", name: "Biswarup Hansdah", url: "https://drive.google.com/file/d/1SsaKmkctBKK2lA53qovnhEEHMeKMuwtl/view?usp=drivesdk" },
+          { reg: "23328060", name: "DARPA DEB", url: "https://drive.google.com/file/d/1B2z9SILLjpZVXwJ1HUeAmXFW2yEZ1wQJ/view?usp=drivesdk" },
+          { reg: "23339663", name: "Gatik Agiwal", url: "https://drive.google.com/file/d/1pAS30ppIwpj7N22C4C1QU_ZFPgxvBhbj/view?usp=drivesdk" },
+          { reg: "23429858", name: "Gourav Narjinary", url: "https://drive.google.com/file/d/1GyPuwUKyL-ZWE0r2QhJd0JYG9FHUjPR4/view?usp=drivesdk" },
+          { reg: "23267759", name: "Himika Roy", url: "https://drive.google.com/file/d/1N-jaHvt-1n7uIQtvD3LhYxQZqYj6Dsdf/view?usp=drivesdk" },
+          { reg: "23365783", name: "Karan Singh", url: "https://drive.google.com/file/d/1BggEFUuMHWOYVkGHv3R1VIFSyyHgI0iT/view?usp=drivesdk" },
+          { reg: "23449861", name: "MANAN AGARWAL", url: "https://drive.google.com/file/d/1B_0m0g6PjZR8heVQc3jkfoZkeM2qnlnF/view?usp=drivesdk" },
+          { reg: "23281417", name: "MANOSIJ ROY", url: "https://drive.google.com/file/d/17djbDzDtDkI-C8fvOZt1LFxSw1v8GnxM/view?usp=drivesdk" },
+          { reg: "23322737", name: "Neev Agarwala", url: "https://drive.google.com/file/d/1CVyAcIzVpT_eHsYSmqKp29UTVIRRm263/view?usp=drivesdk" },
+          { reg: "23555170", name: "PALAK JHA", url: "https://drive.google.com/file/d/1BFyavxaaI5wwX7CVp_8BCTFm7ENOCtVR/view?usp=drivesdk" },
+          { reg: "23354203", name: "Ranaturja Roy", url: "https://drive.google.com/file/d/15E7wbw5apVCfMTTzYMpa_a4UlCN0mAcx/view?usp=drivesdk" },
+          { reg: "23333441", name: "Saumyajit Chakraborty", url: "https://drive.google.com/file/d/12lNd_VzhQB1MRuTvpOJznFeHQbAGiNvz/view?usp=drivesdk" },
+          { reg: "23296531", name: "Sayantani Dey", url: "https://drive.google.com/file/d/18HhQu-uStFHU-wk1NH9oiWQEGqwtSYWt/view?usp=drivesdk" },
+          { reg: "23296664", name: "Swarnabha Saha", url: "https://drive.google.com/file/d/1WriYHxlun9qcRUu84fdx0X7pvVseSM0c/view?usp=drivesdk" }
+        ],
+        "1T-NF101WA": [
+          { reg: "23338382", name: "Abhinab Singha", url: "https://drive.google.com/file/d/1m2AlQFy43-OZPiSGaBF1aCbzZpes41Bt/view?usp=drivesdk" },
+          { reg: "23257110", name: "Adrish Barma", url: "https://drive.google.com/file/d/1tXo4KYuivGq7FIgn3o89bih1P9VFLCl8/view?usp=drivesdk" },
+          { reg: "23279923", name: "ALONGKRITA DAS", url: "https://drive.google.com/file/d/1TnER5xlavSMn43zRhZB3k97MtiZbgdOv/view?usp=drivesdk" },
+          { reg: "23233645", name: "ARCHANA KUNDU", url: "https://drive.google.com/file/d/1tzKsN8RkH8uuJ3kQCs8dacFwM0aL4nYm/view?usp=drivesdk" },
+          { reg: "23237672", name: "Arka Kundu", url: "https://drive.google.com/file/d/1oNPfYzahz2M6HxjqJr2ha_GjPsgWxzUQ/view?usp=drivesdk" },
+          { reg: "23291091", name: "Arkaprava Mukherjee", url: "https://drive.google.com/file/d/1eD8U_CUnNEG9DHgWpJlqpcLZB3u9-_TM/view?usp=drivesdk" },
+          { reg: "23346839", name: "Ayush", url: "https://drive.google.com/file/d/1TvohAwvWdTRYX5qYC388yVAjyMneCEbR/view?usp=drivesdk" },
+          { reg: "23527260", name: "DIPTANSHU SARKAR", url: "https://drive.google.com/file/d/1tWKTmeYWcRrL6jtwYqGKe5oMYnO7iO1h/view?usp=drivesdk" },
+          { reg: "23383876", name: "JAYOSRI CHAUDHURI", url: "https://drive.google.com/file/d/1NiuUCPsBXRnH903z-Nb5pw5hExT6OAQq/view?usp=drivesdk" },
+          { reg: "23282015", name: "KINGSUK PAUL", url: "https://drive.google.com/file/d/1oXmZIv9NNH2Tg-itQkF1r5iOOqJgfysm/view?usp=drivesdk" },
+          { reg: "23333511", name: "Korak Maitra", url: "https://drive.google.com/file/d/1R2jFoNEgXxcwfu7BuM8znJjZqxjw3Acw/view?usp=drivesdk" },
+          { reg: "23395982", name: "Niharika Bhowmick", url: "https://drive.google.com/file/d/1aXymrgAOADkt7X-1yt5sdTDTIQLEJKY3/view?usp=drivesdk" },
+          { reg: "23549910", name: "PIYUSH DAFTARI", url: "https://drive.google.com/file/d/1lFZSdObVH8hdJmzYbHlp2Pr020PIdR26/view?usp=drivesdk" },
+          { reg: "23319622", name: "POORVI SAH", url: "https://drive.google.com/file/d/1kQimeY51B4zOa2Ib2xpRak14MHC4VSJ0/view?usp=drivesdk" },
+          { reg: "23235587", name: "Pratiksha Das", url: "https://drive.google.com/file/d/1bkRklI7e4bpyOdXxVCh36nKlQfipbBnP/view?usp=drivesdk" },
+          { reg: "23438541", name: "Rahul Basumata", url: "https://drive.google.com/file/d/1_8LRY1Ex0THUDAkQ39VhRMZdXbJTUpIC/view?usp=drivesdk" },
+          { reg: "23249597", name: "Reedwanul Islam", url: "https://drive.google.com/file/d/1gz92v2SR__zbouQiINzpsaCZVp_y8jvx/view?usp=drivesdk" },
+          { reg: "23217881", name: "Sawstika Das", url: "https://drive.google.com/file/d/1TpY29nvmnuay429C-gir9-Nz_EhJnhYr/view?usp=drivesdk" },
+          { reg: "23325886", name: "Sayan Sarkar", url: "https://drive.google.com/file/d/1pQmZYvuWVM9XuRqpy3_JtjfjahxySIs7/view?usp=drivesdk" },
+          { reg: "23258705", name: "Sayantan Ghosh", url: "https://drive.google.com/file/d/1SER3l3LK-xTIy8-0v4Am5MsY-t9mDLNo/view?usp=drivesdk" },
+          { reg: "23351077", name: "Sneha Chouhan", url: "https://drive.google.com/file/d/1lxRFSow454_SeNM4OgOlV-00PKmSlH0J/view?usp=drivesdk" },
+          { reg: "23321922", name: "Sreejita Ray", url: "https://drive.google.com/file/d/1s_zjF8KB1P-kW8ZMqg19xlqNi037D5RL/view?usp=drivesdk" },
+          { reg: "23305145", name: "Tanusree", url: "https://drive.google.com/file/d/1K1VPraoaXhePOK43cw8rCvAIhhTwPQUM/view?usp=drivesdk" },
+          { reg: "23244309", name: "TANIA BISWAS", url: "https://drive.google.com/file/d/1wySag0BKo9c21UUtDUBgNVTigD463UHb/view?usp=drivesdk" },
+          { reg: "23238505", name: "Tapabrata Chanda", url: "https://drive.google.com/file/d/1mV9pEIcc_CuYckFDuVCwVg0pqqmElYB8/view?usp=drivesdk" },
+          { reg: "23477415", name: "UJAN RANJAN RAY", url: "https://drive.google.com/file/d/1dJTlEspTr0_11QW71LRYRUQ3BP343D6N/view?usp=drivesdk" }
+        ],
+        "1T-NF101WI": [
+          { reg: "23251519", name: "ABHIGYAAN DAS", url: "https://drive.google.com/file/d/1N3njCi6qyjh_Y0dFY9cag5AyGGUWVgfr/view?usp=drivesdk" },
+          { reg: "23554404", name: "ABHIR DAS", url: "https://drive.google.com/file/d/14FxXuNbHCBXY7qwNv_IvzawM2BprD5lH/view?usp=drivesdk" },
+          { reg: "23419067", name: "Debosmit Roy", url: "https://drive.google.com/file/d/1RByTPTgGCNaagNOgStkF3A36qokc2AEF/view?usp=drivesdk" },
+          { reg: "23318610", name: "Hiya Deb", url: "https://drive.google.com/file/d/1m7TpnSeRV3y8B0P77iBkoeHqkE_ioeu3/view?usp=drivesdk" },
+          { reg: "23280776", name: "RISHAN DAS", url: "https://drive.google.com/file/d/1x60iKv5cn0WgmNRwo6PhLzK-YbwsMd0l/view?usp=drivesdk" },
+          { reg: "23240260", name: "Sreejita Das", url: "https://drive.google.com/file/d/105xO3FUIcuALE56nbzTYhLx0afplaM8p/view?usp=drivesdk" },
+          { reg: "23365500", name: "Swarnabha Chakraborty", url: "https://drive.google.com/file/d/1KIW4zqDHHnWU6CLLsXcFVGJnDTznF9pi/view?usp=drivesdk" }
+        ]
+      },
+      "10th": {
+        "1T-NF101WA": [
+          { reg: "23233645", name: "ARCHANA KUNDU", url: "https://drive.google.com/file/d/1Iqp3gcsEMOFaTv-luLv4latbe9GLijlb/view?usp=drivesdk" }
+        ]
+      }
+    };
+
+    let selectedClass = null;
+    let selectedBatch = null;
+    let selectedStudent = null;
+
+    const classOptionsEl = document.getElementById("class-options");
+    const batchOptionsEl = document.getElementById("batch-options");
+    const studentListEl = document.getElementById("student-list");
+    const studentSearchEl = document.getElementById("student-search");
+
+    const stepBatch = document.getElementById("step-batch");
+    const stepStudent = document.getElementById("step-student");
+    const stepResult = document.getElementById("step-result");
+    const pdfPreview = document.getElementById("pdf-preview");
+    const btnTogglePreview = document.getElementById("btn-toggle-preview");
+
+    function extractFileId(url) {
+      const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      return m ? m[1] : "";
+    }
+
+    function renderClasses() {
+      classOptionsEl.innerHTML = "";
+      Object.keys(REPORT_DATA).forEach(cls => {
+        const batches = REPORT_DATA[cls];
+        const total = Object.values(batches).reduce((sum, list) => sum + list.length, 0);
+        const btn = document.createElement("button");
+        btn.className = "option-btn" + (selectedClass === cls ? " active" : "");
+        btn.innerHTML = `Class ${cls}<span>${Object.keys(batches).length} batch(es) • ${total} student(s)</span>`;
+        btn.onclick = () => {
+          selectedClass = cls;
+          selectedBatch = null;
+          selectedStudent = null;
+          renderClasses();
+          renderBatches();
+          stepBatch.classList.remove("hidden");
+          stepStudent.classList.add("hidden");
+          stepResult.classList.add("hidden");
+          stepBatch.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+        classOptionsEl.appendChild(btn);
+      });
+    }
+
+    function renderBatches() {
+      batchOptionsEl.innerHTML = "";
+      const batches = REPORT_DATA[selectedClass] || {};
+      Object.keys(batches).forEach(batch => {
+        const count = batches[batch].length;
+        const btn = document.createElement("button");
+        btn.className = "option-btn" + (selectedBatch === batch ? " active" : "");
+        btn.innerHTML = `${batch}<span>${count} student(s)</span>`;
+        btn.onclick = () => {
+          selectedBatch = batch;
+          selectedStudent = null;
+          studentSearchEl.value = "";
+          renderBatches();
+          renderStudents();
+          stepStudent.classList.remove("hidden");
+          stepResult.classList.add("hidden");
+          stepStudent.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+        batchOptionsEl.appendChild(btn);
+      });
+    }
+
+    function renderStudents() {
+      const q = studentSearchEl.value.trim().toLowerCase();
+      const list = (REPORT_DATA[selectedClass]?.[selectedBatch] || []).filter(s =>
+        s.name.toLowerCase().includes(q) || s.reg.toLowerCase().includes(q)
+      );
+
+      studentListEl.innerHTML = "";
+      if (list.length === 0) {
+        studentListEl.innerHTML = `<div class="empty-msg">No student found matching "${q}".</div>`;
+        return;
+      }
+
+      list.forEach(student => {
+        const item = document.createElement("div");
+        const isActive = selectedStudent && selectedStudent.url === student.url;
+        item.className = "student-item" + (isActive ? " active" : "");
+        item.innerHTML = `
+          <div>
+            <div class="student-name">${student.name}</div>
+            <div class="student-reg">Reg No: ${student.reg}</div>
+          </div>
+          <span style="font-size:0.85rem;color:#0f172a;font-weight:700;">View →</span>
+        `;
+        item.onclick = () => {
+          selectedStudent = student;
+          renderStudents();
+          showResult(student);
+        };
+        studentListEl.appendChild(item);
+      });
+    }
+
+    function showResult(student) {
+      const fileId = extractFileId(student.url);
+      document.getElementById("res-name").textContent = student.name;
+      document.getElementById("res-meta").textContent = `Reg No: ${student.reg} • Class ${selectedClass} • Batch ${selectedBatch}`;
+      document.getElementById("btn-view").href = student.url;
+      document.getElementById("btn-download").href = `https://drive.google.com/uc?export=download&id=${fileId}`;
+
+      pdfPreview.classList.add("hidden");
+      pdfPreview.src = "";
+      btnTogglePreview.textContent = "Preview Inside Page";
+
+      stepResult.classList.remove("hidden");
+      stepResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    btnTogglePreview.addEventListener("click", () => {
+      if (!selectedStudent) return;
+      const fileId = extractFileId(selectedStudent.url);
+      if (pdfPreview.classList.contains("hidden")) {
+        pdfPreview.src = `https://drive.google.com/file/d/${fileId}/preview`;
+        pdfPreview.classList.remove("hidden");
+        btnTogglePreview.textContent = "Hide Preview";
+      } else {
+        pdfPreview.classList.add("hidden");
+        pdfPreview.src = "";
+        btnTogglePreview.textContent = "Preview Inside Page";
+      }
+    });
+
+    studentSearchEl.addEventListener("input", renderStudents);
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      selectedClass = null;
+      selectedBatch = null;
+      selectedStudent = null;
+      studentSearchEl.value = "";
+      stepBatch.classList.add("hidden");
+      stepStudent.classList.add("hidden");
+      stepResult.classList.add("hidden");
+      pdfPreview.src = "";
+      renderClasses();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderClasses();
+  </script>
+</body>
+</html>
